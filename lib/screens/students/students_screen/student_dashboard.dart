@@ -540,9 +540,9 @@ class StudentsDashboard extends StatelessWidget {
   }) {
     return Container(
       // width: 235,
-      height: 100,
+      height: 115,
       //margin: const EdgeInsets.only(right: 12),
-      padding: const EdgeInsets.all(15),
+      padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: Colors.white,
         border: Border.all(color: AppColors.borderGrey),
@@ -552,10 +552,10 @@ class StudentsDashboard extends StatelessWidget {
         children: [
           Icon(
             icon,
-            size: 38,
+            size: 34,
             color: warning ? Colors.orange : AppColors.secondaryPurple,
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 8),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -568,11 +568,12 @@ class StudentsDashboard extends StatelessWidget {
                     color: AppColors.textDark,
                   ),
                 ),
-                const SizedBox(height: 7),
+                const SizedBox(height: 5),
                 Text(
                   number,
+                  maxLines: 1,
                   style: TextStyle(
-                    fontSize: 23,
+                    fontSize: 21,
                     fontWeight: FontWeight.bold,
                     color: warning ? Colors.orange : AppColors.secondaryPurple,
                   ),
