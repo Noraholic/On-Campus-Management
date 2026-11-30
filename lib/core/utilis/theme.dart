@@ -6,7 +6,8 @@ class AppColors {
   static const Color white = Color(0xFFFFFFFF);
   static const Color borderGrey = Color(0xFFE2E2E2);
   static const Color textDark = Color(0xFF29252B);
-  static const Color iconGrey = Color(0xFF92999B);
+  static const Color iconGrey = Color.fromARGB(255, 146, 153, 155);
+  static const Color background = Color(0xFFFAF8FB);
 
 }
 
