@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:oncampus_system/core/utilis/theme.dart';
+import 'package:oncampus_system/screens/routes/auth_middleware.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -238,19 +239,19 @@ class LoginWidget extends StatelessWidget {
 
                     if (emailController.text == correctEmail &&
                         passwordController.text == correctPassword) {
-
+                          AuthMiddleware.isLoggedIn = true;
                        Get.toNamed('/dashboard');
 
                     }
                     else if (emailController.text == correctStudentEmail &&
                         passwordController.text == correctPassword) {
-
+                          AuthMiddleware.isLoggedIn = true;
                       Get.toNamed('/studentsdashboard');
 
                     }
                     else if (emailController.text == correctManagementEmail &&
                         passwordController.text == correctPassword) {
-
+                          AuthMiddleware.isLoggedIn = true;
                       Get.toNamed('/managementdashboard');
 
                     }
