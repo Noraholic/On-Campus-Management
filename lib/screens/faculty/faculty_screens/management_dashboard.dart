@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:get/get.dart';
+import 'package:oncampus_system/core/utilis/theme.dart';
+
 
 class ManagementDashboard extends StatefulWidget {
   const ManagementDashboard({super.key});
@@ -9,22 +12,14 @@ class ManagementDashboard extends StatefulWidget {
 }
 
 class _ManagementDashboardState extends State<ManagementDashboard> {
-  // Theme colors
-  final Color primaryPurple = const Color(0xFF482541);
-  final Color secondaryPurple = const Color(0xFF713B68);
-  final Color backgroundColor = const Color(0xFFF4F6FA);
-
   int selectedIndex = 0;
-  bool isDrawerOpen = false;
 
-  // Material form controllers
   final TextEditingController titleController = TextEditingController();
   final TextEditingController descriptionController =
       TextEditingController();
 
   PlatformFile? selectedFile;
 
-  // Temporary materials list
   final List<Map<String, dynamic>> materials = [];
 
   final List<Map<String, dynamic>> menuItems = [
@@ -47,14 +42,12 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
     super.dispose();
   }
 
-  // Select sidebar page
   void changePage(int index) {
     setState(() {
       selectedIndex = index;
     });
   }
 
-  // Pick document
   Future<void> pickDocument() async {
     try {
       FilePickerResult? result = await FilePicker.platform.pickFiles(
@@ -63,7 +56,7 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
         withData: false,
       );
 
-      if (result != null) {
+      if (result != null && mounted) {
         setState(() {
           selectedFile = result.files.first;
         });
@@ -73,7 +66,6 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
     }
   }
 
-  // Add material
   void addMaterial() {
     String title = titleController.text.trim();
     String description = descriptionController.text.trim();
@@ -106,7 +98,6 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
     showMessage('Study material added successfully.');
   }
 
-  // Delete material
   void deleteMaterial(int index) {
     setState(() {
       materials.removeAt(index);
@@ -116,11 +107,14 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
   }
 
   void showMessage(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        behavior: SnackBarBehavior.floating,
-      ),
+    Get.snackbar(
+      'NEXORA',
+      message,
+      snackPosition: SnackPosition.BOTTOM,
+      margin: const EdgeInsets.all(16),
+      backgroundColor: AppColors.primaryPurple,
+      colorText: AppColors.white,
+      duration: const Duration(seconds: 3),
     );
   }
 
@@ -138,7 +132,6 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
     return '${date.day}/${date.month}/${date.year}';
   }
 
-  // Main build
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
@@ -146,7 +139,7 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
         bool isDesktop = constraints.maxWidth >= 950;
 
         return Scaffold(
-          backgroundColor: backgroundColor,
+          backgroundColor: AppColors.background,
           drawer: isDesktop ? null : buildDrawer(),
           body: Row(
             children: [
@@ -172,16 +165,13 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
     );
   }
 
-  // Desktop sidebar
   Widget buildSidebar() {
     return Container(
       width: 255,
-      color: primaryPurple,
+      color: AppColors.primaryPurple,
       child: Column(
         children: [
           const SizedBox(height: 28),
-
-          // Logo
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 22),
             child: Row(
@@ -190,13 +180,12 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
                   height: 42,
                   width: 42,
                   decoration: BoxDecoration(
-                    // ignore: deprecated_member_use
-                    color: Colors.white.withOpacity(0.15),
+                    color: AppColors.white.withOpacity(0.15),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Icon(
                     Icons.school,
-                    color: Colors.white,
+                    color: AppColors.white,
                     size: 25,
                   ),
                 ),
@@ -207,7 +196,7 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
                     Text(
                       'NEXORA',
                       style: TextStyle(
-                        color: Colors.white,
+                        color: AppColors.white,
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
                       ),
@@ -225,9 +214,7 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
               ],
             ),
           ),
-
           const SizedBox(height: 35),
-
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 22),
             child: Align(
@@ -243,9 +230,7 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
               ),
             ),
           ),
-
           const SizedBox(height: 12),
-
           Expanded(
             child: ListView.builder(
               itemCount: menuItems.length,
@@ -255,21 +240,18 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
               },
             ),
           ),
-
-          // Profile section
           Container(
             margin: const EdgeInsets.all(15),
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              // ignore: deprecated_member_use
-              color: Colors.white.withOpacity(0.10),
+              color: AppColors.white.withOpacity(0.10),
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Row(
               children: [
                 CircleAvatar(
                   backgroundColor: Colors.white24,
-                  child: Icon(Icons.person, color: Colors.white),
+                  child: Icon(Icons.person, color: AppColors.white),
                 ),
                 SizedBox(width: 10),
                 Expanded(
@@ -279,7 +261,7 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
                       Text(
                         'Management',
                         style: TextStyle(
-                          color: Colors.white,
+                          color: AppColors.white,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -302,7 +284,6 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
     );
   }
 
-  // Sidebar item
   Widget sidebarItem(int index) {
     bool isSelected = selectedIndex == index;
 
@@ -310,8 +291,7 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
       margin: const EdgeInsets.only(bottom: 5),
       decoration: BoxDecoration(
         color: isSelected
-            // ignore: deprecated_member_use
-            ? Colors.white.withOpacity(0.15)
+            ? AppColors.white.withOpacity(0.15)
             : Colors.transparent,
         borderRadius: BorderRadius.circular(10),
       ),
@@ -330,7 +310,7 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
               children: [
                 Icon(
                   menuItems[index]['icon'],
-                  color: isSelected ? Colors.white : Colors.white70,
+                  color: isSelected ? AppColors.white : Colors.white70,
                   size: 20,
                 ),
                 const SizedBox(width: 13),
@@ -338,7 +318,7 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
                   child: Text(
                     menuItems[index]['title'],
                     style: TextStyle(
-                      color: isSelected ? Colors.white : Colors.white70,
+                      color: isSelected ? AppColors.white : Colors.white70,
                       fontSize: 13,
                       fontWeight:
                           isSelected ? FontWeight.w600 : FontWeight.normal,
@@ -348,7 +328,7 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
                 if (isSelected)
                   const Icon(
                     Icons.circle,
-                    color: Colors.white,
+                    color: AppColors.white,
                     size: 7,
                   ),
               ],
@@ -359,10 +339,9 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
     );
   }
 
-  // Mobile drawer
   Widget buildDrawer() {
     return Drawer(
-      backgroundColor: primaryPurple,
+      backgroundColor: AppColors.primaryPurple,
       child: SafeArea(
         child: Column(
           children: [
@@ -370,7 +349,7 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
             const Text(
               'NEXORA',
               style: TextStyle(
-                color: Colors.white,
+                color: AppColors.white,
                 fontSize: 23,
                 fontWeight: FontWeight.bold,
               ),
@@ -393,15 +372,14 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
     );
   }
 
-  // Header
   Widget buildHeader(bool isDesktop) {
     return Container(
       height: 75,
       padding: const EdgeInsets.symmetric(horizontal: 25),
       decoration: const BoxDecoration(
-        color: Colors.white,
+        color: AppColors.white,
         border: Border(
-          bottom: BorderSide(color: Color(0xFFE8EDF3)),
+          bottom: BorderSide(color: AppColors.borderGrey),
         ),
       ),
       child: Row(
@@ -410,14 +388,16 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
             Builder(
               builder: (context) {
                 return IconButton(
-                  icon: Icon(Icons.menu, color: primaryPurple),
+                  icon: Icon(
+                    Icons.menu,
+                    color: AppColors.primaryPurple,
+                  ),
                   onPressed: () {
                     Scaffold.of(context).openDrawer();
                   },
                 );
               },
             ),
-
           Expanded(
             child: Text(
               selectedIndex == 1
@@ -428,31 +408,28 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
               style: const TextStyle(
                 fontSize: 19,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF172B4D),
+                color: AppColors.textDark,
               ),
             ),
           ),
-
           Container(
             padding: const EdgeInsets.all(9),
             decoration: BoxDecoration(
-              color: backgroundColor,
+              color: AppColors.background,
               borderRadius: BorderRadius.circular(10),
             ),
             child: const Icon(
               Icons.notifications_none,
-              color: Color(0xFF64748B),
+              color: AppColors.iconGrey,
             ),
           ),
-
           const SizedBox(width: 15),
-
           const CircleAvatar(
             radius: 19,
-            backgroundColor: Color(0xFFEDE4ED),
+            backgroundColor: AppColors.background,
             child: Icon(
               Icons.person,
-              color: Color(0xFF482541),
+              color: AppColors.primaryPurple,
             ),
           ),
         ],
@@ -460,20 +437,21 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
     );
   }
 
-  // Dashboard page
   Widget buildDashboard() {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(25),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Welcome banner
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(25),
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [primaryPurple, secondaryPurple],
+                colors: [
+                  AppColors.primaryPurple,
+                  AppColors.secondaryPurple,
+                ],
               ),
               borderRadius: BorderRadius.circular(16),
             ),
@@ -483,7 +461,7 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
                 const Text(
                   'Welcome to NEXORA',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: AppColors.white,
                     fontSize: 23,
                     fontWeight: FontWeight.bold,
                   ),
@@ -499,8 +477,8 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
                 const SizedBox(height: 18),
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: primaryPurple,
+                    backgroundColor: AppColors.white,
+                    foregroundColor: AppColors.primaryPurple,
                   ),
                   onPressed: () => changePage(1),
                   child: const Text('Manage Study Materials'),
@@ -508,20 +486,16 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
               ],
             ),
           ),
-
           const SizedBox(height: 25),
-
           const Text(
             'Overview',
             style: TextStyle(
               fontSize: 19,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF172B4D),
+              color: AppColors.textDark,
             ),
           ),
-
           const SizedBox(height: 15),
-
           LayoutBuilder(
             builder: (context, constraints) {
               int columns = constraints.maxWidth > 850
@@ -542,7 +516,7 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
                     'Total Faculty',
                     '24',
                     Icons.people_outline,
-                    const Color(0xFFEDE4ED),
+                    AppColors.secondaryPurple.withOpacity(0.12),
                   ),
                   overviewCard(
                     'Study Materials',
@@ -566,20 +540,16 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
               );
             },
           ),
-
           const SizedBox(height: 28),
-
           const Text(
             'Recent Study Materials',
             style: TextStyle(
               fontSize: 19,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF172B4D),
+              color: AppColors.textDark,
             ),
           ),
-
           const SizedBox(height: 15),
-
           if (materials.isEmpty)
             emptyMaterialsMessage()
           else
@@ -593,9 +563,7 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
       ),
     );
   }
-
-  // Overview card
-  Widget overviewCard(
+    Widget overviewCard(
     String title,
     String value,
     IconData icon,
@@ -604,9 +572,9 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
     return Container(
       padding: const EdgeInsets.all(17),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.white,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE8EDF3)),
+        border: Border.all(color: AppColors.borderGrey),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -619,7 +587,7 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
                 child: Text(
                   title,
                   style: const TextStyle(
-                    color: Color(0xFF64748B),
+                    color: AppColors.iconGrey,
                     fontSize: 12,
                   ),
                 ),
@@ -632,7 +600,7 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
                 ),
                 child: Icon(
                   icon,
-                  color: primaryPurple,
+                  color: AppColors.primaryPurple,
                   size: 20,
                 ),
               ),
@@ -641,7 +609,7 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
           Text(
             value,
             style: const TextStyle(
-              color: Color(0xFF172B4D),
+              color: AppColors.textDark,
               fontSize: 25,
               fontWeight: FontWeight.bold,
             ),
@@ -651,43 +619,36 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
     );
   }
 
-  // Teacher Study Materials page
   Widget buildTeacherMaterials() {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(25),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Page heading
           const Text(
             'Teacher Study Materials',
             style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF172B4D),
+              color: AppColors.textDark,
             ),
           ),
-
           const SizedBox(height: 7),
-
           const Text(
             'Upload and manage study documents for students and faculty.',
             style: TextStyle(
               fontSize: 13,
-              color: Color(0xFF64748B),
+              color: AppColors.iconGrey,
             ),
           ),
-
           const SizedBox(height: 25),
-
-          // Add material form
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(22),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.white,
               borderRadius: BorderRadius.circular(15),
-              border: Border.all(color: const Color(0xFFE8EDF3)),
+              border: Border.all(color: AppColors.borderGrey),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -697,13 +658,10 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
                   style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF172B4D),
+                    color: AppColors.textDark,
                   ),
                 ),
-
                 const SizedBox(height: 22),
-
-                // Title field
                 const Text(
                   'Material Title',
                   style: TextStyle(
@@ -711,9 +669,7 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
                     fontSize: 13,
                   ),
                 ),
-
                 const SizedBox(height: 8),
-
                 TextField(
                   controller: titleController,
                   decoration: inputDecoration(
@@ -721,10 +677,7 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
                     Icons.title,
                   ),
                 ),
-
                 const SizedBox(height: 18),
-
-                // Description field
                 const Text(
                   'Description',
                   style: TextStyle(
@@ -732,9 +685,7 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
                     fontSize: 13,
                   ),
                 ),
-
                 const SizedBox(height: 8),
-
                 TextField(
                   controller: descriptionController,
                   maxLines: 3,
@@ -743,9 +694,7 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
                     Icons.description_outlined,
                   ),
                 ),
-
                 const SizedBox(height: 20),
-
                 const Text(
                   'Upload Document',
                   style: TextStyle(
@@ -753,10 +702,7 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
                     fontSize: 13,
                   ),
                 ),
-
                 const SizedBox(height: 10),
-
-                // Upload box
                 InkWell(
                   onTap: pickDocument,
                   borderRadius: BorderRadius.circular(12),
@@ -764,11 +710,9 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(22),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFAF8FB),
+                      color: AppColors.background,
                       border: Border.all(
-                        // ignore: deprecated_member_use
-                        color: secondaryPurple.withOpacity(0.35),
-                        style: BorderStyle.solid,
+                        color: AppColors.secondaryPurple.withOpacity(0.35),
                       ),
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -777,40 +721,35 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
                         Icon(
                           Icons.cloud_upload_outlined,
                           size: 38,
-                          color: secondaryPurple,
+                          color: AppColors.secondaryPurple,
                         ),
-
                         const SizedBox(height: 10),
-
                         Text(
                           selectedFile == null
                               ? 'Click to upload document'
                               : selectedFile!.name,
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: primaryPurple,
+                            color: AppColors.primaryPurple,
                             fontWeight: FontWeight.w600,
                             fontSize: 13,
                           ),
                         ),
-
                         const SizedBox(height: 6),
-
                         const Text(
                           'Supported formats: PDF, DOCX, PPTX, TXT',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: Color(0xFF64748B),
+                            color: AppColors.iconGrey,
                             fontSize: 11,
                           ),
                         ),
-
                         if (selectedFile != null) ...[
                           const SizedBox(height: 7),
                           Text(
                             formatFileSize(selectedFile!.size),
                             style: const TextStyle(
-                              color: Color(0xFF64748B),
+                              color: AppColors.iconGrey,
                               fontSize: 11,
                             ),
                           ),
@@ -819,10 +758,7 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
                     ),
                   ),
                 ),
-
                 const SizedBox(height: 22),
-
-                // Add button
                 SizedBox(
                   height: 47,
                   width: 180,
@@ -831,8 +767,8 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
                     icon: const Icon(Icons.add, size: 19),
                     label: const Text('Add Material'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: primaryPurple,
-                      foregroundColor: Colors.white,
+                      backgroundColor: AppColors.primaryPurple,
+                      foregroundColor: AppColors.white,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(9),
                       ),
@@ -842,10 +778,7 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
               ],
             ),
           ),
-
           const SizedBox(height: 28),
-
-          // Materials list heading
           Row(
             children: [
               const Expanded(
@@ -854,7 +787,7 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
                   style: TextStyle(
                     fontSize: 19,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF172B4D),
+                    color: AppColors.textDark,
                   ),
                 ),
               ),
@@ -864,13 +797,13 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
                   vertical: 7,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEDE4ED),
+                  color: AppColors.secondaryPurple.withOpacity(0.12),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
                   '${materials.length} Files',
                   style: TextStyle(
-                    color: primaryPurple,
+                    color: AppColors.primaryPurple,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),
@@ -878,9 +811,7 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
               ),
             ],
           ),
-
           const SizedBox(height: 15),
-
           if (materials.isEmpty)
             emptyMaterialsMessage()
           else
@@ -893,57 +824,54 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
     );
   }
 
-  // Input decoration
   InputDecoration inputDecoration(String hint, IconData icon) {
     return InputDecoration(
       hintText: hint,
       hintStyle: const TextStyle(
-        color: Color(0xFF94A3B8),
+        color: AppColors.iconGrey,
         fontSize: 13,
       ),
       prefixIcon: Icon(
         icon,
-        color: secondaryPurple,
+        color: AppColors.secondaryPurple,
         size: 19,
       ),
       filled: true,
-      fillColor: const Color(0xFFFAFBFC),
+      fillColor: AppColors.background,
       contentPadding: const EdgeInsets.symmetric(
         horizontal: 15,
         vertical: 14,
       ),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: Color(0xFFE8EDF3)),
+        borderSide: const BorderSide(color: AppColors.borderGrey),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: Color(0xFFE8EDF3)),
+        borderSide: const BorderSide(color: AppColors.borderGrey),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(10),
-        borderSide: BorderSide(color: secondaryPurple),
+        borderSide: BorderSide(color: AppColors.secondaryPurple),
       ),
     );
   }
 
-  // Empty list message
   Widget emptyMaterialsMessage() {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(30),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.white,
         borderRadius: BorderRadius.circular(13),
-        border: Border.all(color: const Color(0xFFE8EDF3)),
+        border: Border.all(color: AppColors.borderGrey),
       ),
       child: Column(
         children: [
           Icon(
             Icons.folder_open_outlined,
             size: 45,
-            // ignore: deprecated_member_use
-            color: secondaryPurple.withOpacity(0.6),
+            color: AppColors.secondaryPurple.withOpacity(0.6),
           ),
           const SizedBox(height: 12),
           const Text(
@@ -951,7 +879,7 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF172B4D),
+              color: AppColors.textDark,
             ),
           ),
           const SizedBox(height: 6),
@@ -959,7 +887,7 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
             'Uploaded documents will appear here.',
             style: TextStyle(
               fontSize: 12,
-              color: Color(0xFF64748B),
+              color: AppColors.iconGrey,
             ),
           ),
         ],
@@ -967,16 +895,15 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
     );
   }
 
-  // Material card
   Widget materialCard(Map<String, dynamic> material, int index) {
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.white,
         borderRadius: BorderRadius.circular(13),
-        border: Border.all(color: const Color(0xFFE8EDF3)),
+        border: Border.all(color: AppColors.borderGrey),
       ),
       child: Row(
         children: [
@@ -984,18 +911,16 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
             height: 48,
             width: 48,
             decoration: BoxDecoration(
-              color: const Color(0xFFEDE4ED),
+              color: AppColors.secondaryPurple.withOpacity(0.12),
               borderRadius: BorderRadius.circular(11),
             ),
             child: Icon(
               Icons.insert_drive_file_outlined,
-              color: primaryPurple,
+              color: AppColors.primaryPurple,
               size: 25,
             ),
           ),
-
           const SizedBox(width: 14),
-
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1003,27 +928,23 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
                 Text(
                   material['title'],
                   style: const TextStyle(
-                    color: Color(0xFF172B4D),
+                    color: AppColors.textDark,
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-
                 const SizedBox(height: 5),
-
                 if (material['description'].toString().isNotEmpty)
                   Text(
                     material['description'],
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      color: Color(0xFF64748B),
+                      color: AppColors.iconGrey,
                       fontSize: 12,
                     ),
                   ),
-
                 const SizedBox(height: 5),
-
                 Wrap(
                   spacing: 10,
                   runSpacing: 4,
@@ -1031,21 +952,21 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
                     Text(
                       material['fileName'],
                       style: const TextStyle(
-                        color: Color(0xFF64748B),
+                        color: AppColors.iconGrey,
                         fontSize: 11,
                       ),
                     ),
                     Text(
                       formatFileSize(material['fileSize']),
                       style: const TextStyle(
-                        color: Color(0xFF64748B),
+                        color: AppColors.iconGrey,
                         fontSize: 11,
                       ),
                     ),
                     Text(
                       formatDate(material['date']),
                       style: const TextStyle(
-                        color: Color(0xFF64748B),
+                        color: AppColors.iconGrey,
                         fontSize: 11,
                       ),
                     ),
@@ -1054,7 +975,6 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
               ],
             ),
           ),
-
           IconButton(
             tooltip: 'Delete material',
             onPressed: () => deleteMaterial(index),
@@ -1068,14 +988,13 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
     );
   }
 
-  // Placeholder for other sidebar sections
   Widget buildComingSoon() {
     return Center(
       child: Container(
         margin: const EdgeInsets.all(25),
         padding: const EdgeInsets.all(30),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.white,
           borderRadius: BorderRadius.circular(15),
         ),
         child: Column(
@@ -1084,7 +1003,7 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
             Icon(
               menuItems[selectedIndex]['icon'],
               size: 48,
-              color: secondaryPurple,
+              color: AppColors.secondaryPurple,
             ),
             const SizedBox(height: 15),
             Text(
@@ -1092,14 +1011,14 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
               style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF172B4D),
+                color: AppColors.textDark,
               ),
             ),
             const SizedBox(height: 8),
             const Text(
               'This section will be available soon.',
               style: TextStyle(
-                color: Color(0xFF64748B),
+                color: AppColors.iconGrey,
               ),
             ),
           ],
