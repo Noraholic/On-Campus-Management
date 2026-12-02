@@ -1,5 +1,7 @@
+import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oncampus_system/core/utilis/theme.dart';
+import 'package:oncampus_system/screens/admins/teacher_data.dart';
 
 class AdminDashboard extends StatelessWidget {
   const AdminDashboard({super.key});
@@ -86,19 +88,39 @@ class AdminDashboard extends StatelessWidget {
 
                   SizedBox(height: 12),
 
-                  Padding(
-                    padding: EdgeInsets.all(14),
-                    child: Row(
-                      children: [
-                        Icon(Icons.people, color: AppColors.white),
-                        SizedBox(width: 15),
-                        Text(
-                          'Teachers',
-                          style: TextStyle(color: AppColors.white),
-                        ),
-                      ],
+                  InkWell(
+                    onTap: () {
+                      Get.to(() => const TeachersScreen());
+                    },
+
+                    child: Padding(
+                      padding: EdgeInsets.all(14),
+                      child: Row(
+                        children: [
+                          Icon(Icons.people, color: AppColors.white),
+                          SizedBox(width: 15),
+                          Text(
+                            'Teachers',
+                            style: TextStyle(color: AppColors.white),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
+
+                  // Padding(
+                  //   padding: EdgeInsets.all(14),
+                  //   child: Row(
+                  //     children: [
+                  //       Icon(Icons.people, color: AppColors.white),
+                  //       SizedBox(width: 15),
+                  //       Text(
+                  //         'Teachers',
+                  //         style: TextStyle(color: AppColors.white),
+                  //       ),
+                  //     ],
+                  //   ),
+                  // ),
 
                   Padding(
                     padding: EdgeInsets.all(14),
