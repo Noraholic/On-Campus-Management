@@ -36,9 +36,21 @@ class AppRoutes {
       middlewares: [AuthMiddleware()],
       //middlewares: AuthMiddleware()
     ),
-    GetPage(name: managementdashboard, page: () => ManagementDashboard()),
-    GetPage(name: overviewpage, page: () => OverviewPage()),
-    GetPage(name: chatscreen, page: () => ChatScreen()),
+    GetPage(
+      name: managementdashboard, 
+      page: () => ManagementDashboard()
+      ),
+
+    GetPage(
+      name: overviewpage, 
+      page: () => OverviewPage()
+      ),
+
+    GetPage(
+      name: chatscreen, 
+      page: () => ChatScreen()
+      ),
+      
     GetPage(
      name: managementdashboard,
      page: () =>  ManagementDashboard(),
