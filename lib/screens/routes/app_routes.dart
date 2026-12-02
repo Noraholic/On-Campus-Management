@@ -3,13 +3,18 @@ import 'package:oncampus_system/screens/authentication/login.dart';
 import 'package:get/get.dart';
 import 'package:oncampus_system/screens/students/students_screen/student_dashboard.dart';
 import 'package:oncampus_system/screens/faculty/faculty_screens/management_dashboard.dart';
-
+import 'package:oncampus_system/screens/students/visitor_portal/ai_chat_screen.dart';
+import 'package:oncampus_system/screens/students/visitor_portal/overview_screen.dart';
 
 class AppRoutes {
-  static const login = '/';
+  static const overviewpage = '/';
+  static const login = '/login';
   static const dashboard = '/dashboard';
   static const studentsdashboard = '/studentsdashboard';
   static const managementdashboard = '/managementdashboard';
+  static const chatscreen = '/chatscreen';
+  static const visitor = '/visitor';
+
   static final pages = [
     GetPage(
       name: login,
@@ -27,9 +32,8 @@ class AppRoutes {
       page: () => StudentsDashboard(),
       //middlewares: AuthMiddleware()
     ),
-    GetPage(
-     name: managementdashboard,
-     page: () =>  ManagementDashboard(),
-   ),
+    GetPage(name: managementdashboard, page: () => ManagementDashboard()),
+    GetPage(name: overviewpage, page: () => OverviewPage()),
+    GetPage(name: chatscreen, page: () => ChatScreen()),
   ];
 }

@@ -14,7 +14,7 @@ class MyApp extends StatelessWidget {
     return GetMaterialApp(
       debugShowCheckedModeBanner: false,
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      initialRoute: AppRoutes.login,
+      initialRoute: AppRoutes.overviewpage,
       getPages: AppRoutes.pages,
     );
   }
