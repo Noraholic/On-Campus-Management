@@ -1,46 +1,40 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:file_picker/file_picker.dart';
-import 'package:get/get.dart';
-import 'package:oncampus_system/core/utilis/theme.dart';
+// ignore_for_file: deprecated_member_use
 
+import 'package:material_ui/material_ui.dart';
+import 'package:oncampus_system/core/utilis/theme.dart';
+import 'package:oncampus_system/screens/faculty/faculty_screens/teacher_study_materials.dart';
+import 'package:oncampus_system/screens/faculty/faculty_screens/knowledge_base.dart';
 
 class ManagementDashboard extends StatefulWidget {
   const ManagementDashboard({super.key});
 
   @override
-  State<ManagementDashboard> createState() => _ManagementDashboardState();
+  State<ManagementDashboard> createState() =>
+      _ManagementDashboardState();
 }
 
 class _ManagementDashboardState extends State<ManagementDashboard> {
   int selectedIndex = 0;
+  int materialsCount = 0;
 
-  final TextEditingController titleController = TextEditingController();
-  final TextEditingController descriptionController =
-      TextEditingController();
-
-  PlatformFile? selectedFile;
-
-  final List<Map<String, dynamic>> materials = [];
+  final Color primaryPurple = AppColors.primaryPurple;
+  final Color secondaryPurple = AppColors.secondaryPurple;
+  final Color backgroundColor = const Color(0xFFFAF8FB);
 
   final List<Map<String, dynamic>> menuItems = [
-    {'title': 'Dashboard', 'icon': Icons.dashboard_outlined},
-    {'title': 'Teacher Study Materials', 'icon': Icons.menu_book_outlined},
-    {'title': 'Faculty', 'icon': Icons.people_outline},
-    {'title': 'Room Allocation', 'icon': Icons.meeting_room_outlined},
-    {'title': 'Resources', 'icon': Icons.inventory_2_outlined},
-    {'title': 'Admissions', 'icon': Icons.school_outlined},
-    {'title': 'Knowledge Base', 'icon': Icons.lightbulb_outline},
-    {'title': 'Visitor Portal', 'icon': Icons.badge_outlined},
-    {'title': 'User Management', 'icon': Icons.manage_accounts_outlined},
-    {'title': 'Settings', 'icon': Icons.settings_outlined},
+    {
+      'title': 'Dashboard',
+      'icon': Icons.dashboard_outlined,
+    },
+    {
+      'title': 'Teacher Study Materials',
+      'icon': Icons.menu_book_outlined,
+    },
+    {
+      'title': 'Teacher Knowledge Base',
+      'icon': Icons.auto_awesome_outlined,
+    },
   ];
-
-  @override
-  void dispose() {
-    titleController.dispose();
-    descriptionController.dispose();
-    super.dispose();
-  }
 
   void changePage(int index) {
     setState(() {
@@ -48,112 +42,41 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
     });
   }
 
-  Future<void> pickDocument() async {
-    try {
-      FilePickerResult? result = await FilePicker.platform.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: ['pdf', 'docx', 'pptx', 'txt'],
-        withData: false,
-      );
-
-      if (result != null && mounted) {
-        setState(() {
-          selectedFile = result.files.first;
-        });
-      }
-    } catch (e) {
-      showMessage('Unable to select file.');
-    }
-  }
-
-  void addMaterial() {
-    String title = titleController.text.trim();
-    String description = descriptionController.text.trim();
-
-    if (title.isEmpty) {
-      showMessage('Please enter material title.');
-      return;
-    }
-
-    if (selectedFile == null) {
-      showMessage('Please select a document.');
-      return;
-    }
-
-    setState(() {
-      materials.insert(0, {
-        'title': title,
-        'description': description,
-        'fileName': selectedFile!.name,
-        'fileSize': selectedFile!.size,
-        'extension': selectedFile!.extension ?? 'file',
-        'date': DateTime.now(),
-      });
-
-      titleController.clear();
-      descriptionController.clear();
-      selectedFile = null;
-    });
-
-    showMessage('Study material added successfully.');
-  }
-
-  void deleteMaterial(int index) {
-    setState(() {
-      materials.removeAt(index);
-    });
-
-    showMessage('Material deleted.');
-  }
-
-  void showMessage(String message) {
-    Get.snackbar(
-      'NEXORA',
-      message,
-      snackPosition: SnackPosition.BOTTOM,
-      margin: const EdgeInsets.all(16),
-      backgroundColor: AppColors.primaryPurple,
-      colorText: AppColors.white,
-      duration: const Duration(seconds: 3),
-    );
-  }
-
-  String formatFileSize(int bytes) {
-    if (bytes < 1024) {
-      return '$bytes B';
-    } else if (bytes < 1024 * 1024) {
-      return '${(bytes / 1024).toStringAsFixed(1)} KB';
-    } else {
-      return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
-    }
-  }
-
-  String formatDate(DateTime date) {
-    return '${date.day}/${date.month}/${date.year}';
-  }
-
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        bool isDesktop = constraints.maxWidth >= 950;
+        final bool isDesktop = constraints.maxWidth >= 950;
 
         return Scaffold(
-          backgroundColor: AppColors.background,
+          backgroundColor: backgroundColor,
           drawer: isDesktop ? null : buildDrawer(),
           body: Row(
             children: [
               if (isDesktop) buildSidebar(),
+
               Expanded(
                 child: Column(
                   children: [
                     buildHeader(isDesktop),
+
                     Expanded(
-                      child: selectedIndex == 1
-                          ? buildTeacherMaterials()
-                          : selectedIndex == 0
-                              ? buildDashboard()
-                              : buildComingSoon(),
+                      child: IndexedStack(
+                        index: selectedIndex,
+                        children: [
+                          buildDashboard(),
+
+                          TeacherStudyMaterialsPage(
+                            onMaterialsChanged: (count) {
+                              setState(() {
+                                materialsCount = count;
+                              });
+                            },
+                          ),
+
+                          const KnowledgeBasePage(),
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -165,48 +88,56 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
     );
   }
 
+  // Side bar
+
   Widget buildSidebar() {
     return Container(
       width: 255,
-      color: AppColors.primaryPurple,
+      color: primaryPurple,
       child: Column(
         children: [
-          const SizedBox(height: 28),
+          const SizedBox(height: 30),
+
+          // LOGO
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 22),
             child: Row(
               children: [
                 Container(
-                  height: 42,
-                  width: 42,
+                  height: 43,
+                  width: 43,
                   decoration: BoxDecoration(
-                    color: AppColors.white.withOpacity(0.15),
+                    color: Colors.white.withOpacity(0.15),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Icon(
-                    Icons.school,
-                    color: AppColors.white,
+                    Icons.school_outlined,
+                    color: Colors.white,
                     size: 25,
                   ),
                 ),
+
                 const SizedBox(width: 12),
+
                 const Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'NEXORA',
                       style: TextStyle(
-                        color: AppColors.white,
-                        fontSize: 20,
+                        color: Colors.white,
+                        fontSize: 21,
                         fontWeight: FontWeight.bold,
+                        letterSpacing: 1,
                       ),
                     ),
+
                     Text(
                       'SMART CAMPUS',
                       style: TextStyle(
                         color: Colors.white70,
                         fontSize: 9,
-                        letterSpacing: 1.5,
+                        letterSpacing: 1.7,
                       ),
                     ),
                   ],
@@ -214,7 +145,10 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
               ],
             ),
           ),
-          const SizedBox(height: 35),
+
+          const SizedBox(height: 45),
+
+          // MENU HEADING
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 22),
             child: Align(
@@ -223,37 +157,51 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
                 'MAIN MENU',
                 style: TextStyle(
                   color: Colors.white54,
-                  fontSize: 11,
+                  fontSize: 10,
                   fontWeight: FontWeight.bold,
-                  letterSpacing: 1.2,
+                  letterSpacing: 1.5,
                 ),
               ),
             ),
           ),
-          const SizedBox(height: 12),
+
+          const SizedBox(height: 15),
+
+          // MENU ITEMS
           Expanded(
             child: ListView.builder(
-              itemCount: menuItems.length,
               padding: const EdgeInsets.symmetric(horizontal: 12),
+              itemCount: menuItems.length,
               itemBuilder: (context, index) {
                 return sidebarItem(index);
               },
             ),
           ),
+
+          // PROFILE SECTION
           Container(
             margin: const EdgeInsets.all(15),
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppColors.white.withOpacity(0.10),
+              color: Colors.white.withOpacity(0.10),
               borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: Colors.white.withOpacity(0.08),
+              ),
             ),
             child: const Row(
               children: [
                 CircleAvatar(
+                  radius: 19,
                   backgroundColor: Colors.white24,
-                  child: Icon(Icons.person, color: AppColors.white),
+                  child: Icon(
+                    Icons.person_outline,
+                    color: Colors.white,
+                  ),
                 ),
+
                 SizedBox(width: 10),
+
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -261,21 +209,29 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
                       Text(
                         'Management',
                         style: TextStyle(
-                          color: AppColors.white,
+                          color: Colors.white,
                           fontWeight: FontWeight.w600,
+                          fontSize: 12,
                         ),
                       ),
+
+                      SizedBox(height: 3),
+
                       Text(
                         'Faculty Panel',
                         style: TextStyle(
                           color: Colors.white60,
-                          fontSize: 11,
+                          fontSize: 10,
                         ),
                       ),
                     ],
                   ),
                 ),
-                Icon(Icons.more_vert, color: Colors.white70),
+
+                Icon(
+                  Icons.more_vert,
+                  color: Colors.white70,
+                ),
               ],
             ),
           ),
@@ -284,51 +240,65 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
     );
   }
 
+  // Sidebar item
+
   Widget sidebarItem(int index) {
-    bool isSelected = selectedIndex == index;
+    final bool isSelected = selectedIndex == index;
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 5),
+      margin: const EdgeInsets.only(bottom: 7),
       decoration: BoxDecoration(
         color: isSelected
-            ? AppColors.white.withOpacity(0.15)
+            ? Colors.white.withOpacity(0.15)
             : Colors.transparent,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(11),
       ),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(10),
         child: InkWell(
-          borderRadius: BorderRadius.circular(10),
-          onTap: () => changePage(index),
+          borderRadius: BorderRadius.circular(11),
+          onTap: () {
+            changePage(index);
+
+            // Close drawer on mobile.
+            Scaffold.maybeOf(context)?.closeDrawer();
+          },
           child: Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: 13,
-              vertical: 13,
+              vertical: 14,
             ),
             child: Row(
               children: [
                 Icon(
                   menuItems[index]['icon'],
-                  color: isSelected ? AppColors.white : Colors.white70,
+                  color: isSelected
+                      ? Colors.white
+                      : Colors.white70,
                   size: 20,
                 ),
+
                 const SizedBox(width: 13),
+
                 Expanded(
                   child: Text(
                     menuItems[index]['title'],
                     style: TextStyle(
-                      color: isSelected ? AppColors.white : Colors.white70,
-                      fontSize: 13,
-                      fontWeight:
-                          isSelected ? FontWeight.w600 : FontWeight.normal,
+                      color: isSelected
+                          ? Colors.white
+                          : Colors.white70,
+                      fontSize: 12,
+                      fontWeight: isSelected
+                          ? FontWeight.w600
+                          : FontWeight.normal,
                     ),
                   ),
                 ),
+
                 if (isSelected)
                   const Icon(
                     Icons.circle,
-                    color: AppColors.white,
+                    color: Colors.white,
                     size: 7,
                   ),
               ],
@@ -339,30 +309,34 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
     );
   }
 
+  // Drawer
+
   Widget buildDrawer() {
     return Drawer(
-      backgroundColor: AppColors.primaryPurple,
+      backgroundColor: primaryPurple,
       child: SafeArea(
         child: Column(
           children: [
             const SizedBox(height: 25),
+
             const Text(
               'NEXORA',
               style: TextStyle(
-                color: AppColors.white,
+                color: Colors.white,
                 fontSize: 23,
                 fontWeight: FontWeight.bold,
+                letterSpacing: 1,
               ),
             ),
-            const SizedBox(height: 25),
+
+            const SizedBox(height: 30),
+
             Expanded(
               child: ListView.builder(
                 itemCount: menuItems.length,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
                 itemBuilder: (context, index) {
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: sidebarItem(index),
-                  );
+                  return sidebarItem(index);
                 },
               ),
             ),
@@ -372,14 +346,18 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
     );
   }
 
+  // Header
+
   Widget buildHeader(bool isDesktop) {
     return Container(
       height: 75,
       padding: const EdgeInsets.symmetric(horizontal: 25),
       decoration: const BoxDecoration(
-        color: AppColors.white,
+        color: Colors.white,
         border: Border(
-          bottom: BorderSide(color: AppColors.borderGrey),
+          bottom: BorderSide(
+            color: Color(0xFFECE7EE),
+          ),
         ),
       ),
       child: Row(
@@ -390,7 +368,7 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
                 return IconButton(
                   icon: Icon(
                     Icons.menu,
-                    color: AppColors.primaryPurple,
+                    color: primaryPurple,
                   ),
                   onPressed: () {
                     Scaffold.of(context).openDrawer();
@@ -398,44 +376,64 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
                 );
               },
             ),
+
           Expanded(
-            child: Text(
-              selectedIndex == 1
-                  ? 'Teacher Study Materials'
-                  : selectedIndex == 0
-                      ? 'Dashboard'
-                      : menuItems[selectedIndex]['title'],
-              style: const TextStyle(
-                fontSize: 19,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textDark,
-              ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  menuItems[selectedIndex]['title'],
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF29252B),
+                  ),
+                ),
+
+                const SizedBox(height: 3),
+
+                const Text(
+                  'NEXORA / Faculty Management',
+                  style: TextStyle(
+                    fontSize: 10,
+                    color: Color(0xFF938995),
+                  ),
+                ),
+              ],
             ),
           ),
+
+          // NOTIFICATION
           Container(
-            padding: const EdgeInsets.all(9),
+            padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: AppColors.background,
+              color: backgroundColor,
               borderRadius: BorderRadius.circular(10),
             ),
             child: const Icon(
               Icons.notifications_none,
-              color: AppColors.iconGrey,
+              color: Color(0xFF713B68),
+              size: 21,
             ),
           ),
-          const SizedBox(width: 15),
+
+          const SizedBox(width: 16),
+
           const CircleAvatar(
-            radius: 19,
-            backgroundColor: AppColors.background,
+            radius: 20,
+            backgroundColor: Color(0xFFEDE4ED),
             child: Icon(
-              Icons.person,
-              color: AppColors.primaryPurple,
+              Icons.person_outline,
+              color: Color(0xFF482541),
             ),
           ),
         ],
       ),
     );
   }
+
+  // Dashboard
 
   Widget buildDashboard() {
     return SingleChildScrollView(
@@ -443,66 +441,45 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(25),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  AppColors.primaryPurple,
-                  AppColors.secondaryPurple,
-                ],
-              ),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Welcome to NEXORA',
-                  style: TextStyle(
-                    color: AppColors.white,
-                    fontSize: 23,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Manage your campus activities from one place.',
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 13,
-                  ),
-                ),
-                const SizedBox(height: 18),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.white,
-                    foregroundColor: AppColors.primaryPurple,
-                  ),
-                  onPressed: () => changePage(1),
-                  child: const Text('Manage Study Materials'),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 25),
+          // WELCOME BANNER
+          buildWelcomeBanner(),
+
+          const SizedBox(height: 28),
+
+          // SECTION HEADING
           const Text(
-            'Overview',
+            'Dashboard Overview',
             style: TextStyle(
-              fontSize: 19,
+              fontSize: 20,
               fontWeight: FontWeight.bold,
-              color: AppColors.textDark,
+              color: Color(0xFF29252B),
             ),
           ),
-          const SizedBox(height: 15),
+
+          const SizedBox(height: 6),
+
+          const Text(
+            'Monitor your faculty activities and academic resources.',
+            style: TextStyle(
+              fontSize: 12,
+              color: Color(0xFF827984),
+            ),
+          ),
+
+          const SizedBox(height: 20),
+
+          // OVERVIEW CARDS
           LayoutBuilder(
             builder: (context, constraints) {
-              int columns = constraints.maxWidth > 850
-                  ? 4
-                  : constraints.maxWidth > 500
-                      ? 2
-                      : 1;
+              int columns;
+
+              if (constraints.maxWidth > 1000) {
+                columns = 4;
+              } else if (constraints.maxWidth > 550) {
+                columns = 2;
+              } else {
+                columns = 1;
+              }
 
               return GridView.count(
                 crossAxisCount: columns,
@@ -510,71 +487,311 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
                 physics: const NeverScrollableScrollPhysics(),
                 crossAxisSpacing: 15,
                 mainAxisSpacing: 15,
-                childAspectRatio: columns == 1 ? 3.2 : 1.65,
+
+                // Increased card height to prevent overflow.
+                mainAxisExtent: 135,
+
                 children: [
                   overviewCard(
                     'Total Faculty',
                     '24',
                     Icons.people_outline,
-                    AppColors.secondaryPurple.withOpacity(0.12),
+                    const Color(0xFFEDE4ED),
+                    'Registered faculty members',
                   ),
+
                   overviewCard(
                     'Study Materials',
-                    '${materials.length}',
+                    '$materialsCount',
                     Icons.menu_book_outlined,
                     const Color(0xFFE3F3F0),
+                    'Uploaded documents',
                   ),
+
                   overviewCard(
-                    'Available Rooms',
-                    '12',
-                    Icons.meeting_room_outlined,
+                    'Knowledge Documents',
+                    '0',
+                    Icons.folder_copy_outlined,
                     const Color(0xFFFFF2DA),
+                    'Documents indexed for AI',
                   ),
+
                   overviewCard(
-                    'Resources',
-                    '35',
-                    Icons.inventory_2_outlined,
+                    'AI Assistant',
+                    '1',
+                    Icons.auto_awesome_outlined,
                     const Color(0xFFE6EDFA),
+                    'NEXORA AI workspace',
                   ),
                 ],
               );
             },
           ),
+
+          const SizedBox(height: 30),
+
+          // AI SECTION
+          buildAISection(),
+
           const SizedBox(height: 28),
+
+          // QUICK ACCESS
           const Text(
-            'Recent Study Materials',
+            'Quick Access',
             style: TextStyle(
               fontSize: 19,
               fontWeight: FontWeight.bold,
-              color: AppColors.textDark,
+              color: Color(0xFF29252B),
             ),
           ),
+
           const SizedBox(height: 15),
-          if (materials.isEmpty)
-            emptyMaterialsMessage()
-          else
-            ...materials.take(3).map(
-                  (material) => materialCard(
-                    material,
-                    materials.indexOf(material),
+
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final bool smallScreen = constraints.maxWidth < 600;
+
+              if (smallScreen) {
+                return Column(
+                  children: [
+                    quickAccessCard(
+                      title: 'Study Materials',
+                      description: 'Upload and manage academic documents.',
+                      icon: Icons.menu_book_outlined,
+                      color: const Color(0xFF713B68),
+                      onTap: () => changePage(1),
+                    ),
+
+                    const SizedBox(height: 15),
+
+                    quickAccessCard(
+                      title: 'Knowledge Base',
+                      description: 'Ask questions using NEXORA AI.',
+                      icon: Icons.auto_awesome_outlined,
+                      color: const Color(0xFF287D78),
+                      onTap: () => changePage(2),
+                    ),
+                  ],
+                );
+              }
+
+              return Row(
+                children: [
+                  Expanded(
+                    child: quickAccessCard(
+                      title: 'Study Materials',
+                      description: 'Upload and manage academic documents.',
+                      icon: Icons.menu_book_outlined,
+                      color: const Color(0xFF713B68),
+                      onTap: () => changePage(1),
+                    ),
                   ),
-                ),
+
+                  const SizedBox(width: 15),
+
+                  Expanded(
+                    child: quickAccessCard(
+                      title: 'Knowledge Base',
+                      description: 'Ask questions using NEXORA AI.',
+                      icon: Icons.auto_awesome_outlined,
+                      color: const Color(0xFF287D78),
+                      onTap: () => changePage(2),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+
+          const SizedBox(height: 28),
+
+          // BOTTOM INFORMATION
+          buildInformationCard(),
         ],
       ),
     );
   }
-    Widget overviewCard(
+
+  // Welcome
+
+  Widget buildWelcomeBanner() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(27),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            primaryPurple,
+            secondaryPurple,
+            const Color(0xFF93628B),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: [
+          BoxShadow(
+            color: primaryPurple.withOpacity(0.15),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final bool smallScreen = constraints.maxWidth < 500;
+
+          return Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 11,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.15),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: const Text(
+                        'FACULTY MANAGEMENT PANEL',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 9,
+                          letterSpacing: 1,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 18),
+
+                    const Text(
+                      'Welcome to NEXORA',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 25,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+
+                    const SizedBox(height: 9),
+
+                    const Text(
+                      'Your centralized workspace for academic '
+                      'resources, study materials and AI-powered '
+                      'college assistance.',
+                      style: TextStyle(
+                        color: Colors.white70,
+                        fontSize: 12,
+                        height: 1.7,
+                      ),
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    Wrap(
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: [
+                        ElevatedButton.icon(
+                          onPressed: () => changePage(2),
+                          icon: const Icon(
+                            Icons.auto_awesome,
+                            size: 17,
+                          ),
+                          label: const Text('Open NEXORA AI'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.white,
+                            foregroundColor: primaryPurple,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 15,
+                              vertical: 13,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(9),
+                            ),
+                          ),
+                        ),
+
+                        OutlinedButton.icon(
+                          onPressed: () => changePage(1),
+                          icon: const Icon(
+                            Icons.upload_file_outlined,
+                            size: 17,
+                          ),
+                          label: const Text('Study Materials'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: Colors.white,
+                            side: const BorderSide(
+                              color: Colors.white60,
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 15,
+                              vertical: 13,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(9),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+
+              if (!smallScreen) ...[
+                const SizedBox(width: 15),
+
+                Container(
+                  height: 115,
+                  width: 115,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(28),
+                  ),
+                  child: const Icon(
+                    Icons.auto_awesome,
+                    color: Colors.white,
+                    size: 65,
+                  ),
+                ),
+              ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  // Overview Card
+
+  Widget overviewCard(
     String title,
     String value,
     IconData icon,
     Color iconBackground,
+    String subtitle,
   ) {
     return Container(
       padding: const EdgeInsets.all(17),
       decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.borderGrey),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(15),
+        border: Border.all(
+          color: const Color(0xFFECE7EE),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.025),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -587,31 +804,44 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
                 child: Text(
                   title,
                   style: const TextStyle(
-                    color: AppColors.iconGrey,
                     fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF77707B),
                   ),
                 ),
               ),
+
               Container(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(9),
                 decoration: BoxDecoration(
                   color: iconBackground,
-                  borderRadius: BorderRadius.circular(9),
+                  borderRadius: BorderRadius.circular(10),
                 ),
                 child: Icon(
                   icon,
-                  color: AppColors.primaryPurple,
+                  color: primaryPurple,
                   size: 20,
                 ),
               ),
             ],
           ),
+
           Text(
             value,
             style: const TextStyle(
-              color: AppColors.textDark,
-              fontSize: 25,
+              fontSize: 26,
               fontWeight: FontWeight.bold,
+              color: Color(0xFF29252B),
+            ),
+          ),
+
+          Text(
+            subtitle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 10,
+              color: Color(0xFF99909C),
             ),
           ),
         ],
@@ -619,410 +849,359 @@ class _ManagementDashboardState extends State<ManagementDashboard> {
     );
   }
 
-  Widget buildTeacherMaterials() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(25),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Teacher Study Materials',
-            style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-              color: AppColors.textDark,
-            ),
-          ),
-          const SizedBox(height: 7),
-          const Text(
-            'Upload and manage study documents for students and faculty.',
-            style: TextStyle(
-              fontSize: 13,
-              color: AppColors.iconGrey,
-            ),
-          ),
-          const SizedBox(height: 25),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(22),
-            decoration: BoxDecoration(
-              color: AppColors.white,
-              borderRadius: BorderRadius.circular(15),
-              border: Border.all(color: AppColors.borderGrey),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Add New Material',
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textDark,
-                  ),
-                ),
-                const SizedBox(height: 22),
-                const Text(
-                  'Material Title',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 13,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: titleController,
-                  decoration: inputDecoration(
-                    'Enter material title',
-                    Icons.title,
-                  ),
-                ),
-                const SizedBox(height: 18),
-                const Text(
-                  'Description',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 13,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: descriptionController,
-                  maxLines: 3,
-                  decoration: inputDecoration(
-                    'Enter material description',
-                    Icons.description_outlined,
-                  ),
-                ),
-                const SizedBox(height: 20),
-                const Text(
-                  'Upload Document',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 13,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                InkWell(
-                  onTap: pickDocument,
-                  borderRadius: BorderRadius.circular(12),
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(22),
-                    decoration: BoxDecoration(
-                      color: AppColors.background,
-                      border: Border.all(
-                        color: AppColors.secondaryPurple.withOpacity(0.35),
-                      ),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Column(
-                      children: [
-                        Icon(
-                          Icons.cloud_upload_outlined,
-                          size: 38,
-                          color: AppColors.secondaryPurple,
-                        ),
-                        const SizedBox(height: 10),
-                        Text(
-                          selectedFile == null
-                              ? 'Click to upload document'
-                              : selectedFile!.name,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: AppColors.primaryPurple,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 13,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        const Text(
-                          'Supported formats: PDF, DOCX, PPTX, TXT',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: AppColors.iconGrey,
-                            fontSize: 11,
-                          ),
-                        ),
-                        if (selectedFile != null) ...[
-                          const SizedBox(height: 7),
-                          Text(
-                            formatFileSize(selectedFile!.size),
-                            style: const TextStyle(
-                              color: AppColors.iconGrey,
-                              fontSize: 11,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 22),
-                SizedBox(
-                  height: 47,
-                  width: 180,
-                  child: ElevatedButton.icon(
-                    onPressed: addMaterial,
-                    icon: const Icon(Icons.add, size: 19),
-                    label: const Text('Add Material'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryPurple,
-                      foregroundColor: AppColors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(9),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 28),
-          Row(
+  // AI section
+
+  Widget buildAISection() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(23),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: const Color(0xFFECE7EE),
+        ),
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final bool smallScreen = constraints.maxWidth < 600;
+
+          return Flex(
+            direction: smallScreen ? Axis.vertical : Axis.horizontal,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              const Expanded(
-                child: Text(
-                  'Uploaded Materials',
-                  style: TextStyle(
-                    fontSize: 19,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textDark,
+              Container(
+                height: 65,
+                width: 65,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      primaryPurple,
+                      secondaryPurple,
+                    ],
                   ),
+                  borderRadius: BorderRadius.circular(17),
+                ),
+                child: const Icon(
+                  Icons.auto_awesome,
+                  color: Colors.white,
+                  size: 33,
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 7,
+
+              SizedBox(
+                width: smallScreen ? 0 : 18,
+                height: smallScreen ? 15 : 0,
+              ),
+
+              if (smallScreen)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    const Text(
+                      'Meet NEXORA AI',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF29252B),
+                      ),
+                    ),
+
+                    const SizedBox(height: 7),
+
+                    const Text(
+                      'Your AI-powered college knowledge assistant. '
+                      'Ask questions about academic documents, '
+                      'college policies and study resources.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 12,
+                        height: 1.6,
+                        color: Color(0xFF817783),
+                      ),
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      alignment: WrapAlignment.center,
+                      children: [
+                        aiFeatureChip(
+                          Icons.description_outlined,
+                          'Document Based',
+                        ),
+
+                        aiFeatureChip(
+                          Icons.school_outlined,
+                          'College Focused',
+                        ),
+
+                        aiFeatureChip(
+                          Icons.chat_outlined,
+                          'AI Chat',
+                        ),
+                      ],
+                    ),
+                  ],
+                )
+              else
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Meet NEXORA AI',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF29252B),
+                        ),
+                      ),
+
+                      const SizedBox(height: 7),
+
+                      const Text(
+                        'Your AI-powered college knowledge assistant. '
+                        'Ask questions about academic documents, '
+                        'college policies and study resources.',
+                        textAlign: TextAlign.start,
+                        style: TextStyle(
+                          fontSize: 12,
+                          height: 1.6,
+                          color: Color(0xFF817783),
+                        ),
+                      ),
+
+                      const SizedBox(height: 12),
+
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          aiFeatureChip(
+                            Icons.description_outlined,
+                            'Document Based',
+                          ),
+
+                          aiFeatureChip(
+                            Icons.school_outlined,
+                            'College Focused',
+                          ),
+
+                          aiFeatureChip(
+                            Icons.chat_outlined,
+                            'AI Chat',
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-                decoration: BoxDecoration(
-                  color: AppColors.secondaryPurple.withOpacity(0.12),
-                  borderRadius: BorderRadius.circular(20),
+
+              SizedBox(
+                width: smallScreen ? 0 : 20,
+                height: smallScreen ? 18 : 0,
+              ),
+
+              ElevatedButton.icon(
+                onPressed: () => changePage(2),
+                icon: const Icon(
+                  Icons.arrow_forward,
+                  size: 17,
                 ),
-                child: Text(
-                  '${materials.length} Files',
-                  style: TextStyle(
-                    color: AppColors.primaryPurple,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
+                label: const Text('Open AI'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: primaryPurple,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 19,
+                    vertical: 14,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
                   ),
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: 15),
-          if (materials.isEmpty)
-            emptyMaterialsMessage()
-          else
-            ...List.generate(
-              materials.length,
-              (index) => materialCard(materials[index], index),
-            ),
-        ],
+          );
+        },
       ),
     );
   }
 
-  InputDecoration inputDecoration(String hint, IconData icon) {
-    return InputDecoration(
-      hintText: hint,
-      hintStyle: const TextStyle(
-        color: AppColors.iconGrey,
-        fontSize: 13,
-      ),
-      prefixIcon: Icon(
-        icon,
-        color: AppColors.secondaryPurple,
-        size: 19,
-      ),
-      filled: true,
-      fillColor: AppColors.background,
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 15,
-        vertical: 14,
-      ),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: AppColors.borderGrey),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: const BorderSide(color: AppColors.borderGrey),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
-        borderSide: BorderSide(color: AppColors.secondaryPurple),
-      ),
-    );
-  }
-
-  Widget emptyMaterialsMessage() {
+  Widget aiFeatureChip(IconData icon, String title) {
     return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(30),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(13),
-        border: Border.all(color: AppColors.borderGrey),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 10,
+        vertical: 7,
       ),
-      child: Column(
-        children: [
-          Icon(
-            Icons.folder_open_outlined,
-            size: 45,
-            color: AppColors.secondaryPurple.withOpacity(0.6),
-          ),
-          const SizedBox(height: 12),
-          const Text(
-            'No Study Materials Yet',
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              color: AppColors.textDark,
-            ),
-          ),
-          const SizedBox(height: 6),
-          const Text(
-            'Uploaded documents will appear here.',
-            style: TextStyle(
-              fontSize: 12,
-              color: AppColors.iconGrey,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget materialCard(Map<String, dynamic> material, int index) {
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(13),
-        border: Border.all(color: AppColors.borderGrey),
+        color: const Color(0xFFF5F0F6),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            height: 48,
-            width: 48,
-            decoration: BoxDecoration(
-              color: AppColors.secondaryPurple.withOpacity(0.12),
-              borderRadius: BorderRadius.circular(11),
-            ),
-            child: Icon(
-              Icons.insert_drive_file_outlined,
-              color: AppColors.primaryPurple,
-              size: 25,
+          Icon(
+            icon,
+            color: secondaryPurple,
+            size: 14,
+          ),
+
+          const SizedBox(width: 6),
+
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 10,
+              color: Color(0xFF66536A),
+              fontWeight: FontWeight.w600,
             ),
           ),
-          const SizedBox(width: 14),
+        ],
+      ),
+    );
+  }
+
+  // Quick Access Card
+
+  Widget quickAccessCard({
+    required String title,
+    required String description,
+    required IconData icon,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: const EdgeInsets.all(17),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: const Color(0xFFECE7EE),
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(11),
+              decoration: BoxDecoration(
+                color: color.withOpacity(0.10),
+                borderRadius: BorderRadius.circular(11),
+              ),
+              child: Icon(
+                icon,
+                color: color,
+                size: 23,
+              ),
+            ),
+
+            const SizedBox(height: 15),
+
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF29252B),
+              ),
+            ),
+
+            const SizedBox(height: 6),
+
+            Text(
+              description,
+              style: const TextStyle(
+                fontSize: 11,
+                height: 1.5,
+                color: Color(0xFF89808B),
+              ),
+            ),
+
+            const SizedBox(height: 13),
+
+            Row(
+              children: [
+                Text(
+                  'Open Section',
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+
+                const SizedBox(width: 5),
+
+                Icon(
+                  Icons.arrow_forward,
+                  color: color,
+                  size: 14,
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Information Card
+
+  Widget buildInformationCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF0EAF2),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: const Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            Icons.info_outline,
+            color: Color(0xFF713B68),
+            size: 21,
+          ),
+
+          SizedBox(width: 12),
+
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  material['title'],
-                  style: const TextStyle(
-                    color: AppColors.textDark,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
+                  'NEXORA Faculty Workspace',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF482541),
                   ),
                 ),
-                const SizedBox(height: 5),
-                if (material['description'].toString().isNotEmpty)
-                  Text(
-                    material['description'],
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.iconGrey,
-                      fontSize: 12,
-                    ),
+
+                SizedBox(height: 5),
+
+                Text(
+                  'Access your academic resources and use the '
+                  'AI knowledge assistant from one centralized '
+                  'faculty workspace.',
+                  style: TextStyle(
+                    fontSize: 11,
+                    height: 1.6,
+                    color: Color(0xFF756879),
                   ),
-                const SizedBox(height: 5),
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 4,
-                  children: [
-                    Text(
-                      material['fileName'],
-                      style: const TextStyle(
-                        color: AppColors.iconGrey,
-                        fontSize: 11,
-                      ),
-                    ),
-                    Text(
-                      formatFileSize(material['fileSize']),
-                      style: const TextStyle(
-                        color: AppColors.iconGrey,
-                        fontSize: 11,
-                      ),
-                    ),
-                    Text(
-                      formatDate(material['date']),
-                      style: const TextStyle(
-                        color: AppColors.iconGrey,
-                        fontSize: 11,
-                      ),
-                    ),
-                  ],
                 ),
               ],
             ),
           ),
-          IconButton(
-            tooltip: 'Delete material',
-            onPressed: () => deleteMaterial(index),
-            icon: const Icon(
-              Icons.delete_outline,
-              color: Colors.redAccent,
-            ),
-          ),
         ],
-      ),
-    );
-  }
-
-  Widget buildComingSoon() {
-    return Center(
-      child: Container(
-        margin: const EdgeInsets.all(25),
-        padding: const EdgeInsets.all(30),
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(15),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              menuItems[selectedIndex]['icon'],
-              size: 48,
-              color: AppColors.secondaryPurple,
-            ),
-            const SizedBox(height: 15),
-            Text(
-              menuItems[selectedIndex]['title'],
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textDark,
-              ),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'This section will be available soon.',
-              style: TextStyle(
-                color: AppColors.iconGrey,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
