@@ -1,3 +1,4 @@
+import 'package:oncampus_system/screens/admins/admin_screens/classes_sections.dart';
 import 'package:oncampus_system/screens/admins/admin_screens/dashboard.dart';
 import 'package:oncampus_system/screens/authentication/login.dart';
 import 'package:get/get.dart';
@@ -15,6 +16,7 @@ class AppRoutes {
   static const managementdashboard = '/managementdashboard';
   static const chatscreen = '/chatscreen';
   static const visitor = '/visitor';
+  static const String classesSections = '/classesSections';
 
   static final pages = [
     GetPage(
@@ -56,5 +58,10 @@ class AppRoutes {
      page: () =>  ManagementDashboard(),
      middlewares: [AuthMiddleware()],
    ),
+
+   GetPage(
+    name: classesSections,
+    page: () => const ClassesSections(),
+  )
   ];
 }

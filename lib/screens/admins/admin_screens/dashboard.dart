@@ -1,7 +1,9 @@
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oncampus_system/core/utilis/theme.dart';
+import 'package:oncampus_system/screens/admins/admin_screens/classes_sections.dart';
 import 'package:oncampus_system/screens/admins/teacher_data.dart';
+import 'package:oncampus_system/screens/routes/app_routes.dart';
 
 class AdminDashboard extends StatelessWidget {
   const AdminDashboard({super.key});
@@ -150,17 +152,22 @@ class AdminDashboard extends StatelessWidget {
                     ),
                   ),
 
-                  Padding(
-                    padding: EdgeInsets.all(14),
-                    child: Row(
-                      children: [
-                        Icon(Icons.grid_view, color: AppColors.white),
-                        SizedBox(width: 15),
-                        Text(
-                          'Classes & Sections',
-                          style: TextStyle(color: AppColors.white),
-                        ),
-                      ],
+                  InkWell(
+                    onTap: () {
+                      Get.toNamed(AppRoutes.classesSections);
+                    },
+                    child: Padding(
+                      padding: EdgeInsets.all(14),
+                      child: Row(
+                        children: [
+                          Icon(Icons.grid_view, color: AppColors.white),
+                          SizedBox(width: 15),
+                          Text(
+                            'Classes & Sections',
+                            style: TextStyle(color: AppColors.white),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
 
